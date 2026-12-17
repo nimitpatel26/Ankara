@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Compute Commitments</title>
+<meta name="description" content="Compute and data-center commitments of Anthropic, OpenAI, Microsoft, Meta, Alphabet and Amazon, with a bear-thesis summary and a cash simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  color-scheme: light dark;
+  --font-anthropic-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cds-font-size-caption: 0.8125rem; --cds-font-size-body: 0.9375rem; --cds-font-size-heading: 1.25rem; --cds-font-size-title: 2rem;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px;
+  --cds-radius: 10px;
+  --bg: #faf9f6; --color-fg: #1f1e1b; --color-fg-muted: #6b6963; --color-border-line: #e3e1da; --color-panel: #f1efe9;
+  --cds-text-secondary: #6b6963; --cds-text-danger: #b3261e;
+  --cds-chart-grid: #ebe9e2; --cds-chart-axis: #a8a59c; --cds-chart-muted: #b9b6ad;
+  --cds-surface-popover: #ffffff; --cds-border: #e3e1da; --cds-shadow-popover: 0 6px 24px rgba(0,0,0,.12);
+  --chart-1: #2a6fdb; --chart-2: #d9622b; --chart-3: #1f9d76; --chart-4: #8a5cd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614; --color-fg: #ecebe6; --color-fg-muted: #a09d95; --color-border-line: #2e2d29; --color-panel: #22211e;
+    --cds-text-secondary: #a09d95; --cds-text-danger: #f2786d;
+    --cds-chart-grid: #2a2926; --cds-chart-axis: #6c6a63; --cds-chart-muted: #5d5b55;
+    --cds-surface-popover: #22211e; --cds-border: #34332f; --cds-shadow-popover: 0 6px 24px rgba(0,0,0,.5);
+    --chart-1: #5b9bf0; --chart-2: #f08a55; --chart-3: #3cc39a; --chart-4: #a98bea;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--cds-font-size-body); line-height: 1.45; }
+.cm { margin: 0 auto; padding: 28px 16px 64px; }
+a { color: var(--chart-1); }
+.cm-tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-top: 4px; -webkit-overflow-scrolling: touch; }
+.cm-tab { padding: 10px 0; min-height: 44px; }
+.cm-wrap { -webkit-overflow-scrolling: touch; }
+input[type=range] { accent-color: var(--chart-1); min-height: 28px; }
+input[type=checkbox] { accent-color: var(--chart-1); width: 18px; height: 18px; }
+@media (max-width: 640px) {
+  :root { --cds-font-size-title: 1.6rem; --cds-font-size-heading: 1.125rem; }
+  .cm { padding: 20px 14px 56px; }
+  .cm-stats, .cm-tally, .sim-metrics { gap: var(--cds-gap-lg); }
+  .cm-stats > div, .sim-metric { min-width: 42%; }
+  .cm-table { font-size: var(--cds-font-size-caption); }
+  .cm-tip { max-width: 85vw; }
+}
+
+
+.cm { max-width: 68rem; }
+.cm-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0 0 var(--cds-gap-xs); }
+.cm-asof { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-lg); }
+.cm-tabs { display: flex; gap: var(--cds-gap-lg); border-bottom: 1px solid var(--color-border-line); margin: 0 0 var(--cds-gap-xl); overflow-x: auto; scrollbar-width: none; }
+.cm-tab { font: inherit; background: none; border: none; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) 0; margin-bottom: -1px; color: var(--color-fg-muted); cursor: pointer; white-space: nowrap; }
+.cm-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.cm-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.cm-lead { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); line-height: 1.45; max-width: 36em; margin: 0 0 var(--cds-gap-md); }
+.cm-h2 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); margin: 0 0 var(--cds-gap-xs); }
+.cm-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: calc(var(--cds-gap-xl) * 1.25) 0 var(--cds-gap-sm); }
+.cm-sub { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-lg); max-width: 46em; line-height: 1.5; }
+.cm-note-line { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.cm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+.cm-legend span { display: inline-flex; align-items: center; gap: .45em; }
+.cm-sw { width: .75em; height: .75em; border-radius: 2px; display: inline-block; flex: none; }
+.cm-stats { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xl); margin: 0 0 var(--cds-gap-sm); }
+.cm-stat { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; display: block; line-height: 1.1; }
+.cm-stat-label { display: flex; align-items: center; gap: .45em; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: 2px; }
+.cm-wrap { overflow-x: auto; }
+.cm-table { border-collapse: collapse; width: 100%; min-width: 36rem; }
+.cm-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); vertical-align: bottom; }
+.cm-table td { vertical-align: top; padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-sm) 0; border-bottom: 1px solid var(--color-border-line); line-height: 1.45; }
+.cm-table .cm-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-table tr.cm-total td { font-weight: var(--cds-font-weight-medium); border-bottom: none; }
+.cm-item-note { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: 2px; }
+.cm-stat::after, .cm-amt::after, .cm-range::after { content: "B"; }
+.cm-chart-unit { fill: var(--cds-text-secondary); }
+.cm-range { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.cm-treat { display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
+.cm-muted { color: var(--color-fg-muted); }
+.cm-chart { position: relative; min-height: 260px; margin-bottom: var(--cds-gap-md); }
+.cm-chart svg { display: block; }
+.cm-chart .cm-tick { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.cm-chart .cm-bar-label { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.cm-chart .cm-hit { fill: transparent; cursor: default; outline: none; }
+.cm-chart .cm-hit:focus-visible { stroke: var(--color-fg); stroke-width: 1.5px; }
+.cm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); min-width: 11rem; z-index: 2; }
+.cm-tip-head { font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.cm-tip-row { display: flex; justify-content: space-between; gap: var(--cds-gap-md); font-variant-numeric: tabular-nums; }
+.cm-notes { margin: 0; padding-left: 1.1em; max-width: 50em; }
+.cm-notes li { margin: var(--cds-gap-xs) 0; line-height: 1.5; color: var(--color-fg-muted); }
+.cm-gw::after { content: " GW"; }
+.cm-x::after { content: "×"; }
+.cm-block { margin-top: calc(var(--cds-gap-xl) * 1.5); }
+.cm-h2b { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cm-th { margin: 0; padding: 0; list-style: none; max-width: 48em; }
+.cm-th-row { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--cds-gap-md); align-items: start; padding: var(--cds-pad-md) 0; border-top: 1px solid var(--color-border-line); }
+.cm-th-group .cm-th-row:last-child { border-bottom: 1px solid var(--color-border-line); }
+.cm-th-num { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: var(--color-panel); border: 1px solid var(--color-border-line); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
+.cm-th-text { line-height: 1.55; padding-top: .2rem; }
+.sim-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: var(--cds-gap-xs) var(--cds-gap-xl); margin: var(--cds-gap-md) 0; }
+.sim-grp { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 2px; grid-column: 1 / -1; }
+.sim-row { display: grid; grid-template-columns: 12.5rem 1fr 5.5rem; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.sim-row label { color: var(--color-fg-muted); }
+.sim-row output { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.sim-row input[type=range] { width: 100%; }
+.sim-check { display: flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sim-presets { display: flex; gap: var(--cds-gap-xs); flex-wrap: wrap; margin: var(--cds-gap-sm) 0; }
+.sim-presets button { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
+.sim-presets button[aria-pressed="true"] { border-color: var(--color-fg); background: var(--color-panel); }
+.sim-presets button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.sim-metrics { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xl); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+.sim-metric b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); display: block; font-variant-numeric: tabular-nums; }
+.sim-metric span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sim-metric b.sim-bad { color: var(--cds-text-danger, #d1453b); }
+@media (max-width: 640px) { .sim-row { grid-template-columns: 1fr 5rem; } .sim-row input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+.cm-th-group .cm-h3 { margin-top: var(--cds-gap-xl); }
+[data-dash-source-state=refreshing] { opacity: .5; }
+
+</style>
+</head>
+<body>
+<div class="cm">
+  <h1 class="cm-title" id="title">AI compute commitments</h1>
+  <p class="cm-asof">Anthropic, OpenAI and four hyperscalers: what they have built and what they have committed to, checked against the latest filings on December 17, 2026</p>
+
+  <div class="cm-tabs" role="tablist" aria-label="Companies">
+    <button type="button" class="cm-tab" role="tab" id="tab-overview" data-tab="overview" aria-controls="overview" aria-selected="true">Overview</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-thesis" data-tab="thesis" aria-controls="thesis" aria-selected="false" tabindex="-1">Bear thesis</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-anthropic" data-tab="anthropic" aria-controls="anthropic" aria-selected="false" tabindex="-1">Anthropic</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-openai" data-tab="openai" aria-controls="openai" aria-selected="false" tabindex="-1">OpenAI</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-microsoft" data-tab="microsoft" aria-controls="microsoft" aria-selected="false" tabindex="-1">Microsoft</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-meta" data-tab="meta" aria-controls="meta" aria-selected="false" tabindex="-1">Meta</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-alphabet" data-tab="alphabet" aria-controls="alphabet" aria-selected="false" tabindex="-1">Alphabet</button>
+    <button type="button" class="cm-tab" role="tab" id="tab-amazon" data-tab="amazon" aria-controls="amazon" aria-selected="false" tabindex="-1">Amazon</button>
+  </div>
+
+  <section class="cm-panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <p class="cm-lead">How much each company has signed up to pay for compute and data centers, split by how firmly it is owed.</p>
+    <div class="cm-legend" id="legend">
+      <span><span class="cm-sw" data-sw="firm"></span>Binding</span>
+      <span><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span>
+      <span><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span>
+    </div>
+    <div class="cm-chart" id="overview-chart" data-draw="ov-chart" data-source="totals"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="overview-table" data-source="totals" data-row-key="company">
+        <thead><tr><th data-field="company">Company</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th></tr></thead>
+        <tbody data-draw="ov-rows"></tbody>
+      </table>
+    </div>
+    <div class="cm-block" id="built-overview">
+      <h2 class="cm-h2b">Already built versus still to pay</h2>
+      <p class="cm-sub">For the hyperscalers, what they have built so far is the property and equipment on their balance sheets, at cost. Commitments are what they have signed up to pay on top of that.</p>
+      <div class="cm-legend" id="built-legend">
+        <span><span class="cm-sw" data-sw2="built"></span>Built so far (property and equipment, at cost)</span>
+        <span><span class="cm-sw" data-sw2="committed"></span>Committed, not yet built</span>
+      </div>
+      <div class="cm-chart" id="built-chart" data-draw="built-chart" data-source="built_compare"></div>
+      <div class="cm-wrap">
+        <table class="cm-table" id="built-table" data-source="built_compare" data-row-key="company">
+          <thead><tr><th data-field="company">Company</th><th data-field="built" class="cm-num">Built so far</th><th data-field="servers" class="cm-num">Of which servers and network</th><th data-field="committed" class="cm-num">Committed, not yet built</th><th data-field="ratio" class="cm-num">Committed ÷ built</th><th data-field="as_of">As of</th></tr></thead>
+          <tbody data-draw="built-rows"></tbody>
+        </table>
+      </div>
+      <h3 class="cm-h3" id="gw-title">AI compute in gigawatts: running, under construction and committed</h3>
+      <p class="cm-note-line">AI capacity only. Microsoft’s figures are reported; Alphabet, Meta and Amazon don’t disclose an AI split, so theirs are rough estimates: total capacity (filed dollars at about $40B per GW) times an estimated AI share. The labs rent most of their capacity from the hyperscalers, so their rows overlap and shouldn’t be added to them.</p>
+      <div class="cm-legend" id="gw-legend">
+        <span><span class="cm-sw" data-sw3="running"></span>Running</span>
+        <span><span class="cm-sw" data-sw3="construction"></span>Under construction</span>
+        <span><span class="cm-sw" data-sw3="committed"></span>Committed, not yet built</span>
+      </div>
+      <div class="cm-chart" id="gw-chart" data-draw="gw-chart" data-source="gw"></div>
+      <div class="cm-wrap">
+        <table class="cm-table" id="gw-table" data-source="gw" data-row-key="company">
+          <thead><tr><th data-field="company">Company</th><th data-field="running" class="cm-num">Running</th><th data-field="construction" class="cm-num">Under construction</th><th data-field="committed" class="cm-num">Committed, not yet built</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+          <tbody data-draw="gw-rows"></tbody>
+        </table>
+      </div>
+
+      <h3 class="cm-h3" id="labs-built-title">The two labs, in gigawatts</h3>
+      <p class="cm-note-line">Anthropic and OpenAI mostly rent capacity rather than own it, so what is running is measured in power, not dollars.</p>
+      <div class="cm-wrap">
+        <table class="cm-table" id="labs-built-table" data-source="built" data-row-key="id">
+          <thead><tr><th data-field="company">Company</th><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Capacity</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+          <tbody data-draw="labs-built-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <h3 class="cm-h3" id="overview-notes-title">How to read this</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Overview" data-source="notes"></ul>
+  </section>
+
+  <section class="cm-panel" id="thesis" role="tabpanel" aria-labelledby="tab-thesis" hidden>
+    <h2 class="cm-h2">Your bear thesis, in 15 points</h2>
+    <p class="cm-sub">The points that most decide how much money Anthropic can generate and whether it can pay its compute commitments. Figures as of December 17, 2026; estimates are marked.</p>
+      <section class="cm-th-group">
+        <h3 class="cm-h3">What Anthropic owes</h3>
+        <ol class="cm-th" start="1">
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">1</span><span class="cm-th-text">About $865–890B of its compute commitments are binding: $714.7B with no exit terms, plus $150–175B of deals without fixed amounts.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">2</span><span class="cm-th-text">Binding payments climb from about $78B in 2027 to about $123B in 2030 (estimate), against annualized revenue of about $81B today.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">3</span><span class="cm-th-text">The contracts are take-or-pay, but about 80% of revenue is pay-as-you-go: costs are locked in while customers can leave at any time.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">4</span><span class="cm-th-text">Chips become outdated in about 5 years, and if hardware gets 30% cheaper each year, about 73% of the commitments end up paid above market prices.</span></li>
+        </ol>
+      </section>
+      <section class="cm-th-group">
+        <h3 class="cm-h3">How much it can earn</h3>
+        <ol class="cm-th" start="5">
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">5</span><span class="cm-th-text">Revenue has to grow about 45% a year or more to cover the payments; at the simulator’s base case of about 20% a year, cash runs out around 2030.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">6</span><span class="cm-th-text">Cheaper rivals cap prices: DeepSeek is 5–25 times cheaper per token, GPT-6.2 Astra matches Fable 5.2 at about $4 per task against $14.83, and Anthropic has already started cutting list prices.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">7</span><span class="cm-th-text">Cost per task falls 36–50% with each major release, so usage must keep multiplying just to keep revenue flat.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">8</span><span class="cm-th-text">Switching models costs customers almost nothing, and tools like Cursor route work to cheaper models automatically.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">9</span><span class="cm-th-text">Revenue rests on a small group: developers are about 4.5% of users but produce about 90% of tokens, while the average person uses 20–40 times too little to break even.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">10</span><span class="cm-th-text">Revenue is lower quality than it looks: about 48% comes through cloud partners that take a fee, and it’s counted at the full price.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">11</span><span class="cm-th-text">Advertisers, consumers, businesses and governments spend about $350–500B a year on AI, against ~$1T+ a year needed across the industry; businesses replacing labor costs is the swing factor.</span></li>
+        </ol>
+      </section>
+      <section class="cm-th-group">
+        <h3 class="cm-h3">Whether it can pay</h3>
+        <ol class="cm-th" start="12">
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">12</span><span class="cm-th-text">Only about 26% of compute spending serves paying customers; for the commitments to pay off, compute must fall from ~100% of revenue in 2027–28 to ~40–54% by 2030.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">13</span><span class="cm-th-text">About $249B of cash after the IPO buys time: the base case runs out around 2030 and the worst case in 2029, unless Anthropic uses its $186.2B of termination rights.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">14</span><span class="cm-th-text">Borrowing is getting harder: its bonds are expected to be rated junk, and it’s already seeking a $17B chip loan.</span></li>
+          <li class="cm-th-row"><span class="cm-th-num" aria-hidden="true">15</span><span class="cm-th-text">If it can’t pay, suppliers are more likely to delay payments in exchange for equity than to forgive them, and the losses would spread to the hyperscalers, whose ~$2.9T of commitments lean on the two labs for about 40% of their backlog.</span></li>
+        </ol>
+      </section>
+  </section>
+
+  <section class="cm-panel" id="anthropic" role="tabpanel" aria-labelledby="tab-anthropic" hidden>
+    <h2 class="cm-h2" id="anthropic-title">Anthropic</h2>
+    <p class="cm-sub">Final IPO prospectus, November 18, 2026 (commitments as of and after September 30)</p>
+    <div class="cm-stats" id="anthropic-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Anthropic" data-stat="firm" data-source="totals" data-field="firm" data-where="company=Anthropic">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Anthropic" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=Anthropic">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Anthropic" data-stat="variable" data-source="totals" data-field="variable" data-where="company=Anthropic">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Anthropic" data-stat="total" data-source="totals" data-field="total" data-where="company=Anthropic">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="anthropic-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="anthropic-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="Anthropic"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="anthropic-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="anthropic-chart" data-draw="co-chart" data-company="Anthropic" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="anthropic-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="Anthropic"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="anthropic-sim-title">Can revenue cover the commitments? Simulator</h3>
+    <p class="cm-note-line">Pick a scenario, then change the assumptions. Billions of dollars, Q4 2026 to 2035. Illustrative model: the commitment schedule after the first 12 months, cost ratios and growth are assumptions, not disclosed figures.</p>
+    <div class="sim-presets" role="group" aria-label="Scenario">
+      <button type="button" data-sim-preset="best" aria-pressed="false">Best case</button>
+      <button type="button" data-sim-preset="base" aria-pressed="true">Base case</button>
+      <button type="button" data-sim-preset="worst" aria-pressed="false">Worst case</button>
+    </div>
+    <div class="sim-controls" id="sim-controls">
+      <div class="sim-grp">Commitments (final prospectus)</div>
+      <label class="sim-check"><input type="checkbox" id="sim-tr"> Exercise termination rights from 2028</label>
+      <label class="sim-check"><input type="checkbox" id="sim-nf" checked> Include deals without fixed amounts</label>
+      <div class="sim-grp">Hardware prices</div>
+      <div class="sim-row"><label for="sim-hd">Hardware cost decline per year</label><input type="range" id="sim-hd" min="0" max="40" step="5"><output for="sim-hd"></output></div>
+      <div class="sim-row"><label for="sim-pt">Savings passed on as price cuts</label><input type="range" id="sim-pt" min="0" max="100" step="10"><output for="sim-pt"></output></div>
+      <div class="sim-row"><label for="sim-rv">Savings reinvested in bigger models</label><input type="range" id="sim-rv" min="0" max="100" step="5"><output for="sim-rv"></output></div>
+      <div class="sim-grp">Demand and operating costs</div>
+      <div class="sim-row"><label for="sim-q4">Q4 2026 revenue</label><input type="range" id="sim-q4" min="14" max="30" step="1"><output for="sim-q4"></output></div>
+      <div class="sim-row"><label for="sim-g">2027 usage growth</label><input type="range" id="sim-g" min="-30" max="150" step="5"><output for="sim-g"></output></div>
+      <div class="sim-row"><label for="sim-d">Growth kept each year</label><input type="range" id="sim-d" min="30" max="80" step="5"><output for="sim-d"></output></div>
+      <div class="sim-row"><label for="sim-ci">Compute need by 2030 (% of revenue)</label><input type="range" id="sim-ci" min="30" max="75" step="1"><output for="sim-ci"></output></div>
+      <div class="sim-row"><label for="sim-ox">Other costs by 2030 (% of revenue)</label><input type="range" id="sim-ox" min="15" max="40" step="1"><output for="sim-ox"></output></div>
+      <div class="sim-row"><label for="sim-cp">Capex outside contracts (% of revenue)</label><input type="range" id="sim-cp" min="0" max="15" step="1"><output for="sim-cp"></output></div>
+      <div class="sim-row"><label for="sim-tx">Tax rate on profits</label><input type="range" id="sim-tx" min="0" max="30" step="1"><output for="sim-tx"></output></div>
+      <div class="sim-grp">Balance sheet</div>
+      <div class="sim-row"><label for="sim-cash">Cash and investments, Sep 30</label><input type="range" id="sim-cash" min="80" max="160" step="2"><output for="sim-cash"></output></div>
+      <div class="sim-row"><label for="sim-ipo">IPO net proceeds</label><input type="range" id="sim-ipo" min="0" max="150" step="1"><output for="sim-ipo"></output></div>
+    </div>
+    <div class="sim-metrics" id="sim-metrics">
+      <div class="sim-metric"><b id="sim-m0">—</b><span>Starting cash</span></div>
+      <div class="sim-metric"><b id="sim-m1">—</b><span>Revenue, Q4’26–2035</span></div>
+      <div class="sim-metric"><b id="sim-m2">—</b><span>Committed, Q4’26–2035</span></div>
+      <div class="sim-metric"><b id="sim-m3">—</b><span>Cumulative free cash</span></div>
+      <div class="sim-metric"><b id="sim-m4">—</b><span>Lowest cash balance</span></div>
+      <div class="sim-metric"><b id="sim-m5">—</b><span>Cash runs out</span></div>
+    </div>
+    <div class="cm-legend" id="sim-legend">
+      <span><span class="cm-sw" data-sim-sw="commit"></span>Committed payments</span>
+      <span><span class="cm-sw" data-sim-sw="compute"></span>Total compute spend</span>
+      <span><span class="cm-sw" data-sim-sw="rev"></span>Revenue</span>
+      <span><span class="cm-sw" data-sim-sw="cash"></span>Cash balance (dashed)</span>
+    </div>
+    <div class="cm-chart" id="sim-chart" data-draw="sim"></div>
+    <p class="cm-note-line">Commitments use the final prospectus: $900.9B total, $70.7B due in the 12 months after Sep 30, $186.2B with termination rights or conditions, plus ~$160B of deals without fixed amounts; about $116B falls after 2035 and isn’t shown. IPO net proceeds default to ~$117B. Excludes the $15B credit line, new borrowing and any renegotiation.</p>
+
+    <h3 class="cm-h3" id="anthropic-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="anthropic-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="Anthropic"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="anthropic-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Anthropic" data-source="notes"></ul>
+  </section>
+  <section class="cm-panel" id="openai" role="tabpanel" aria-labelledby="tab-openai" hidden>
+    <h2 class="cm-h2" id="openai-title">OpenAI</h2>
+    <p class="cm-sub">Private company: supplier filings, press reports and analyst estimates</p>
+    <div class="cm-stats" id="openai-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="OpenAI" data-stat="firm" data-source="totals" data-field="firm" data-where="company=OpenAI">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="OpenAI" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=OpenAI">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="OpenAI" data-stat="variable" data-source="totals" data-field="variable" data-where="company=OpenAI">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="OpenAI" data-stat="total" data-source="totals" data-field="total" data-where="company=OpenAI">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="openai-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="openai-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="OpenAI"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="openai-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="openai-chart" data-draw="co-chart" data-company="OpenAI" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="openai-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="OpenAI"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="openai-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="openai-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="OpenAI"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="openai-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="OpenAI" data-source="notes"></ul>
+  </section>
+  <section class="cm-panel" id="microsoft" role="tabpanel" aria-labelledby="tab-microsoft" hidden>
+    <h2 class="cm-h2" id="microsoft-title">Microsoft</h2>
+    <p class="cm-sub">Annual report (June 30, 2026) and quarterly report (September 30, 2026)</p>
+    <div class="cm-stats" id="microsoft-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Microsoft" data-stat="firm" data-source="totals" data-field="firm" data-where="company=Microsoft">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Microsoft" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=Microsoft">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Microsoft" data-stat="variable" data-source="totals" data-field="variable" data-where="company=Microsoft">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Microsoft" data-stat="total" data-source="totals" data-field="total" data-where="company=Microsoft">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="microsoft-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="microsoft-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="Microsoft"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="microsoft-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="microsoft-chart" data-draw="co-chart" data-company="Microsoft" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="microsoft-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="Microsoft"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="microsoft-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="microsoft-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="Microsoft"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="microsoft-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Microsoft" data-source="notes"></ul>
+  </section>
+  <section class="cm-panel" id="meta" role="tabpanel" aria-labelledby="tab-meta" hidden>
+    <h2 class="cm-h2" id="meta-title">Meta</h2>
+    <p class="cm-sub">Quarterly report, September 30, 2026</p>
+    <div class="cm-stats" id="meta-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Meta" data-stat="firm" data-source="totals" data-field="firm" data-where="company=Meta">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Meta" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=Meta">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Meta" data-stat="variable" data-source="totals" data-field="variable" data-where="company=Meta">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Meta" data-stat="total" data-source="totals" data-field="total" data-where="company=Meta">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="meta-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="meta-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="Meta"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="meta-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="meta-chart" data-draw="co-chart" data-company="Meta" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="meta-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="Meta"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="meta-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="meta-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="Meta"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="meta-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Meta" data-source="notes"></ul>
+  </section>
+  <section class="cm-panel" id="alphabet" role="tabpanel" aria-labelledby="tab-alphabet" hidden>
+    <h2 class="cm-h2" id="alphabet-title">Alphabet</h2>
+    <p class="cm-sub">Quarterly report, September 30, 2026</p>
+    <div class="cm-stats" id="alphabet-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Alphabet" data-stat="firm" data-source="totals" data-field="firm" data-where="company=Alphabet">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Alphabet" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=Alphabet">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Alphabet" data-stat="variable" data-source="totals" data-field="variable" data-where="company=Alphabet">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Alphabet" data-stat="total" data-source="totals" data-field="total" data-where="company=Alphabet">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="alphabet-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="alphabet-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="Alphabet"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="alphabet-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="alphabet-chart" data-draw="co-chart" data-company="Alphabet" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="alphabet-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="Alphabet"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="alphabet-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="alphabet-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="Alphabet"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="alphabet-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Alphabet" data-source="notes"></ul>
+  </section>
+  <section class="cm-panel" id="amazon" role="tabpanel" aria-labelledby="tab-amazon" hidden>
+    <h2 class="cm-h2" id="amazon-title">Amazon</h2>
+    <p class="cm-sub">Quarterly report, September 30, 2026</p>
+    <div class="cm-stats" id="amazon-stats">
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Amazon" data-stat="firm" data-source="totals" data-field="firm" data-where="company=Amazon">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="firm"></span>Binding</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Amazon" data-stat="conditional" data-source="totals" data-field="conditional" data-where="company=Amazon">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="conditional"></span>Cancellable or conditional</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Amazon" data-stat="variable" data-source="totals" data-field="variable" data-where="company=Amazon">—</b><span class="cm-stat-label"><span class="cm-sw" data-sw="variable"></span>No fixed amount or estimated</span></div>
+      <div><b class="cm-stat" data-draw="co-stat" data-company="Amazon" data-stat="total" data-source="totals" data-field="total" data-where="company=Amazon">—</b><span class="cm-stat-label">Total</span></div>
+    </div>
+
+    <h3 class="cm-h3" id="amazon-items-title">What makes up the total</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="amazon-items" data-source="items" data-row-key="id">
+        <thead><tr><th data-field="item">Commitment</th><th data-field="best" class="cm-num">Amount</th><th data-field="treatment">Treatment</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-items" data-company="Amazon"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="amazon-years-title">Payments by year</h3>
+    <p class="cm-note-line">Billions of dollars. The last bar combines all later years. For the hyperscalers, the dashed horizontal line marks estimated full-year 2026 net income (reported January–September plus a fourth quarter assumed equal to the third), for scale.</p>
+    <div class="cm-chart" id="amazon-chart" data-draw="co-chart" data-company="Amazon" data-source="year_chart"></div>
+    <div class="cm-wrap">
+      <table class="cm-table" id="amazon-years" data-source="by_year" data-row-key="id">
+        <thead><tr><th data-field="period">Period</th><th data-field="firm" class="cm-num">Binding</th><th data-field="conditional" class="cm-num">Cancellable or conditional</th><th data-field="variable" class="cm-num">No fixed amount or estimated</th><th data-field="total" class="cm-num">Total</th><th data-field="basis">Basis</th></tr></thead>
+        <tbody data-draw="co-years" data-company="Amazon"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="amazon-built-title">Already built</h3>
+    <div class="cm-wrap">
+      <table class="cm-table" id="amazon-built" data-source="built" data-row-key="id">
+        <thead><tr><th data-field="metric">Measure</th><th data-field="value" class="cm-num">Amount</th><th data-field="as_of">As of</th><th data-field="basis">Source</th></tr></thead>
+        <tbody data-draw="co-built" data-company="Amazon"></tbody>
+      </table>
+    </div>
+
+    <h3 class="cm-h3" id="amazon-notes-title">Notes</h3>
+    <ul class="cm-notes" data-draw="notes" data-company="Amazon" data-source="notes"></ul>
+  </section>
+</div>
+<script src="d3.min.js"></script>
+<script>
+
+(() => {
+  const DATA = {"items": [{"id": "ant-1", "company": "Anthropic", "item": "Fixed commitments with no exit terms", "best": 714.7, "low": 714.7, "high": 714.7, "treatment": "firm", "basis": "Filing (derived)", "note": "$900.9B total minus $186.2B with termination rights or conditions; $451.6B falls due by the end of 2030"}, {"id": "ant-2", "company": "Anthropic", "item": "Fixed commitments with termination rights or conditions", "best": 186.2, "low": 186.2, "high": 186.2, "treatment": "conditional", "basis": "Filing", "note": "Includes a $34.9B Lambda deal currently terminable by either party"}, {"id": "ant-3", "company": "Anthropic", "item": "Google TPU compute without a fixed amount", "best": 137.5, "low": 125, "high": 150, "treatment": "variable", "basis": "Filing estimate", "note": "Delivery 2028–2031; payments depend on capacity, delivery method and financing"}, {"id": "ant-4", "company": "Anthropic", "item": "AMD hardware supply without a fixed amount", "best": 25, "low": 25, "high": 25, "treatment": "variable", "basis": "Estimate", "note": "Implied by the $150–175B total less the Google range; non-cancelable by Anthropic"}, {"id": "ope-5", "company": "OpenAI", "item": "Oracle cloud contract", "best": 300, "low": 300, "high": 300, "treatment": "firm", "basis": "Press reports", "note": "About $60B a year, 2027–2031"}, {"id": "ope-6", "company": "OpenAI", "item": "Microsoft Azure commitment", "best": 250, "low": 250, "high": 250, "treatment": "firm", "basis": "Microsoft filing", "note": ""}, {"id": "ope-7", "company": "OpenAI", "item": "Amazon AWS agreements", "best": 138, "low": 138, "high": 138, "treatment": "firm", "basis": "Amazon filing", "note": "$38B over 7 years plus a $100B expansion over 8 years"}, {"id": "ope-8", "company": "OpenAI", "item": "Cerebras inference capacity", "best": 20, "low": 10, "high": 20, "treatment": "firm", "basis": "Cerebras filing", "note": "750 MW over about four years"}, {"id": "ope-9", "company": "OpenAI", "item": "CoreWeave agreements (contract ceilings)", "best": 22.4, "low": 22.4, "high": 22.4, "treatment": "conditional", "basis": "CoreWeave filing", "note": "Ceilings rather than guaranteed amounts"}, {"id": "ope-10", "company": "OpenAI", "item": "Broadcom custom chips (10 GW, estimated)", "best": 350, "low": 350, "high": 350, "treatment": "variable", "basis": "Analyst estimate", "note": "Announced capacity, not a priced contract; overlaps with cloud contracts"}, {"id": "ope-11", "company": "OpenAI", "item": "Nvidia systems (estimated)", "best": 100, "low": 100, "high": 100, "treatment": "variable", "basis": "Analyst estimate", "note": "Letter of intent; overlaps with cloud contracts"}, {"id": "ope-12", "company": "OpenAI", "item": "AMD GPUs (6 GW, estimated)", "best": 90, "low": 90, "high": 90, "treatment": "variable", "basis": "Analyst estimate", "note": "Announced capacity, not a priced contract"}, {"id": "mic-13", "company": "Microsoft", "item": "Purchase commitments (mainly data centers)", "best": 194.06, "low": 194.06, "high": 194.06, "treatment": "firm", "basis": "10-K, Jun 30 2026", "note": "$169.0B due by June 30, 2027; primarily data centers"}, {"id": "mic-14", "company": "Microsoft", "item": "Construction commitments", "best": 34.57, "low": 34.57, "high": 34.57, "treatment": "firm", "basis": "10-K, Jun 30 2026", "note": "$29.8B due by June 30, 2027"}, {"id": "mic-15", "company": "Microsoft", "item": "Leases not yet commenced", "best": 364.6, "low": 364.6, "high": 364.6, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": "Commence FY2027–FY2034, terms 1–20 years; some subject to contractual conditions (amount not disclosed)"}, {"id": "met-16", "company": "Meta", "item": "Non-cancelable contractual commitments", "best": 454.52, "low": 454.52, "high": 454.52, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": "Cloud capacity, servers, energy and Reality Labs hardware; $45.85B due in 2026 and $121.41B in 2027"}, {"id": "met-17", "company": "Meta", "item": "Leases not yet commenced", "best": 355.73, "low": 355.73, "high": 355.73, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": "Commence late 2026 through 2036, terms up to 30 years"}, {"id": "met-18", "company": "Meta", "item": "Contingent cloud capacity", "best": 14.72, "low": 14.72, "high": 14.72, "treatment": "conditional", "basis": "10-Q, Sep 30 2026", "note": "May be reduced if the provider resells the capacity"}, {"id": "met-19", "company": "Meta", "item": "Residual value guarantees (maximum)", "best": 41.49, "low": 41.49, "high": 41.49, "treatment": "conditional", "basis": "10-Q, Sep 30 2026", "note": "Owed only if guaranteed data-center values fall short"}, {"id": "alp-20", "company": "Alphabet", "item": "Multi-year purchase commitments", "best": 802.1, "low": 802.1, "high": 802.1, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": "Technical infrastructure, inventory, energy take-or-pay and content licenses; most to be fulfilled through 2031. $213.4B of all $924.4B purchase commitments is due within 12 months"}, {"id": "alp-21", "company": "Alphabet", "item": "Other purchase commitments, mainly open purchase orders", "best": 122.3, "low": 122.3, "high": 122.3, "treatment": "conditional", "basis": "10-Q, Sep 30 2026", "note": "Open orders are typically easier to change or cancel"}, {"id": "alp-22", "company": "Alphabet", "item": "Leases not yet commenced", "best": 130.5, "low": 130.5, "high": 130.5, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": "Mainly data centers and energy infrastructure; commence 2026–2031"}, {"id": "alp-23", "company": "Alphabet", "item": "Funding and backstop commitments (unconsolidated ventures)", "best": 31.9, "low": 31.9, "high": 31.9, "treatment": "conditional", "basis": "10-Q, Sep 30 2026", "note": "$20.0B of capital funding for a private company, contingent on milestones through 2030, plus $10.0B of data center and energy backstops for the Crux AI joint venture; investments, not compute"}, {"id": "alp-24", "company": "Alphabet", "item": "Financial guarantees", "best": 22.8, "low": 22.8, "high": 22.8, "treatment": "conditional", "basis": "10-Q, Sep 30 2026", "note": "Energy-equipment guarantees ($16.2B, through 2049) plus repurchase guarantees on previously sold TPU hardware ($6.6B)"}, {"id": "ama-25", "company": "Amazon", "item": "Leases not yet commenced", "best": 164.92, "low": 164.92, "high": 164.92, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": ""}, {"id": "ama-26", "company": "Amazon", "item": "Property and equipment", "best": 159.64, "low": 159.64, "high": 159.64, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": ""}, {"id": "ama-27", "company": "Amazon", "item": "Unconditional purchase obligations", "best": 94.76, "low": 94.76, "high": 94.76, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": ""}, {"id": "ama-28", "company": "Amazon", "item": "Other commitments", "best": 18.99, "low": 18.99, "high": 18.99, "treatment": "firm", "basis": "10-Q, Sep 30 2026", "note": ""}], "by_year": [{"id": "ant-y1", "company": "Anthropic", "period": "Q4 2026", "order": 1, "firm": 16.7, "conditional": 1.0, "variable": 0, "total": 17.7, "basis": "Estimate anchored to filing"}, {"id": "ant-y2", "company": "Anthropic", "period": "2027", "order": 2, "firm": 70, "conditional": 5, "variable": 8, "total": 83, "basis": "Estimate anchored to filing"}, {"id": "ant-y3", "company": "Anthropic", "period": "2028", "order": 3, "firm": 83, "conditional": 22, "variable": 15.9, "total": 120.9, "basis": "Estimate anchored to filing"}, {"id": "ant-y4", "company": "Anthropic", "period": "2029", "order": 4, "firm": 93, "conditional": 27, "variable": 21.8, "total": 141.8, "basis": "Estimate anchored to filing"}, {"id": "ant-y5", "company": "Anthropic", "period": "2030", "order": 5, "firm": 102, "conditional": 29, "variable": 20.6, "total": 151.6, "basis": "Estimate anchored to filing"}, {"id": "ant-y6", "company": "Anthropic", "period": "2031", "order": 6, "firm": 74, "conditional": 27, "variable": 27.5, "total": 128.5, "basis": "Estimate anchored to filing"}, {"id": "ant-y7", "company": "Anthropic", "period": "2032", "order": 7, "firm": 66, "conditional": 22, "variable": 27.5, "total": 115.5, "basis": "Estimate anchored to filing"}, {"id": "ant-y8", "company": "Anthropic", "period": "2033", "order": 8, "firm": 52, "conditional": 18, "variable": 20.6, "total": 90.6, "basis": "Estimate anchored to filing"}, {"id": "ant-y9", "company": "Anthropic", "period": "2034", "order": 9, "firm": 39, "conditional": 11, "variable": 13.8, "total": 63.8, "basis": "Estimate anchored to filing"}, {"id": "ant-y10", "company": "Anthropic", "period": "2035", "order": 10, "firm": 30, "conditional": 8, "variable": 6.9, "total": 44.9, "basis": "Estimate anchored to filing"}, {"id": "ant-y11", "company": "Anthropic", "period": "After 2035", "order": 11, "firm": 89.0, "conditional": 16.2, "variable": 0, "total": 105.2, "basis": "Estimate anchored to filing"}, {"id": "ope-y1", "company": "OpenAI", "period": "Q4 2026", "order": 1, "firm": 10.8, "conditional": 1.5, "variable": 0, "total": 12.2, "basis": "Estimate"}, {"id": "ope-y2", "company": "OpenAI", "period": "2027", "order": 2, "firm": 112.9, "conditional": 5, "variable": 85, "total": 202.9, "basis": "Estimate"}, {"id": "ope-y3", "company": "OpenAI", "period": "2028", "order": 3, "firm": 122.9, "conditional": 5, "variable": 145, "total": 272.9, "basis": "Estimate"}, {"id": "ope-y4", "company": "OpenAI", "period": "2029", "order": 4, "firm": 132.9, "conditional": 4.5, "variable": 165, "total": 302.4, "basis": "Estimate"}, {"id": "ope-y5", "company": "OpenAI", "period": "2030", "order": 5, "firm": 135.4, "conditional": 0, "variable": 145, "total": 280.4, "basis": "Estimate"}, {"id": "ope-y6", "company": "OpenAI", "period": "2031", "order": 6, "firm": 147.9, "conditional": 0, "variable": 0, "total": 147.9, "basis": "Estimate"}, {"id": "ope-y7", "company": "OpenAI", "period": "2032", "order": 7, "firm": 17.9, "conditional": 0, "variable": 0, "total": 17.9, "basis": "Estimate"}, {"id": "ope-y8", "company": "OpenAI", "period": "2033", "order": 8, "firm": 12.5, "conditional": 0, "variable": 0, "total": 12.5, "basis": "Estimate"}, {"id": "ope-y9", "company": "OpenAI", "period": "2034", "order": 9, "firm": 9.4, "conditional": 0, "variable": 0, "total": 9.4, "basis": "Estimate"}, {"id": "ope-y10", "company": "OpenAI", "period": "2035", "order": 10, "firm": 0, "conditional": 0, "variable": 0, "total": 0, "basis": "Estimate"}, {"id": "ope-y11", "company": "OpenAI", "period": "After 2035", "order": 11, "firm": 0, "conditional": 0, "variable": 0, "total": 0, "basis": "Estimate"}, {"id": "mic-y1", "company": "Microsoft", "period": "Rest of 2026", "order": 1, "firm": 99.4, "conditional": 0, "variable": 0, "total": 99.4, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y2", "company": "Microsoft", "period": "2027", "order": 2, "firm": 117.3, "conditional": 0, "variable": 0, "total": 117.3, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y3", "company": "Microsoft", "period": "2028", "order": 3, "firm": 21.0, "conditional": 0, "variable": 0, "total": 21.0, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y4", "company": "Microsoft", "period": "2029", "order": 4, "firm": 9.1, "conditional": 0, "variable": 0, "total": 9.1, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y5", "company": "Microsoft", "period": "2030", "order": 5, "firm": 12.2, "conditional": 0, "variable": 0, "total": 12.2, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y6", "company": "Microsoft", "period": "2031", "order": 6, "firm": 15.2, "conditional": 0, "variable": 0, "total": 15.2, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y7", "company": "Microsoft", "period": "2032", "order": 7, "firm": 18.2, "conditional": 0, "variable": 0, "total": 18.2, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y8", "company": "Microsoft", "period": "2033", "order": 8, "firm": 21.3, "conditional": 0, "variable": 0, "total": 21.3, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y9", "company": "Microsoft", "period": "2034", "order": 9, "firm": 24.3, "conditional": 0, "variable": 0, "total": 24.3, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y10", "company": "Microsoft", "period": "2035", "order": 10, "firm": 24.3, "conditional": 0, "variable": 0, "total": 24.3, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "mic-y11", "company": "Microsoft", "period": "After 2035", "order": 11, "firm": 231.0, "conditional": 0, "variable": 0, "total": 231.0, "basis": "Filing anchors (10-K, 10-Q) + estimate"}, {"id": "met-y1", "company": "Meta", "period": "Q4 2026", "order": 1, "firm": 45.9, "conditional": 0, "variable": 0, "total": 45.9, "basis": "Filing"}, {"id": "met-y2", "company": "Meta", "period": "2027", "order": 2, "firm": 123.2, "conditional": 2.9, "variable": 0, "total": 126.1, "basis": "Filing (2027 commitments) + estimate"}, {"id": "met-y3", "company": "Meta", "period": "2028", "order": 3, "firm": 93.6, "conditional": 2.9, "variable": 0, "total": 96.5, "basis": "Estimate"}, {"id": "met-y4", "company": "Meta", "period": "2029", "order": 4, "firm": 80.3, "conditional": 2.9, "variable": 0, "total": 83.3, "basis": "Estimate"}, {"id": "met-y5", "company": "Meta", "period": "2030", "order": 5, "firm": 67.1, "conditional": 2.9, "variable": 0, "total": 70.1, "basis": "Estimate"}, {"id": "met-y6", "company": "Meta", "period": "2031", "order": 6, "firm": 48.9, "conditional": 2.9, "variable": 0, "total": 51.8, "basis": "Estimate"}, {"id": "met-y7", "company": "Meta", "period": "2032", "order": 7, "firm": 22.7, "conditional": 0, "variable": 0, "total": 22.7, "basis": "Estimate"}, {"id": "met-y8", "company": "Meta", "period": "2033", "order": 8, "firm": 18.7, "conditional": 0, "variable": 0, "total": 18.7, "basis": "Estimate"}, {"id": "met-y9", "company": "Meta", "period": "2034", "order": 9, "firm": 16.2, "conditional": 0, "variable": 0, "total": 16.2, "basis": "Estimate"}, {"id": "met-y10", "company": "Meta", "period": "2035", "order": 10, "firm": 18.0, "conditional": 0, "variable": 0, "total": 18.0, "basis": "Estimate"}, {"id": "met-y11", "company": "Meta", "period": "After 2035", "order": 11, "firm": 275.7, "conditional": 0, "variable": 0, "total": 275.7, "basis": "Estimate"}, {"id": "alp-y1", "company": "Alphabet", "period": "Q4 2026", "order": 1, "firm": 22.8, "conditional": 30.6, "variable": 0, "total": 53.4, "basis": "Estimate anchored to filing"}, {"id": "alp-y2", "company": "Alphabet", "period": "2027", "order": 2, "firm": 116.2, "conditional": 99.7, "variable": 0, "total": 215.9, "basis": "Estimate anchored to filing"}, {"id": "alp-y3", "company": "Alphabet", "period": "2028", "order": 3, "firm": 174.3, "conditional": 8, "variable": 0, "total": 182.3, "basis": "Estimate anchored to filing"}, {"id": "alp-y4", "company": "Alphabet", "period": "2029", "order": 4, "firm": 155.8, "conditional": 8, "variable": 0, "total": 163.8, "basis": "Estimate anchored to filing"}, {"id": "alp-y5", "company": "Alphabet", "period": "2030", "order": 5, "firm": 137.2, "conditional": 7.9, "variable": 0, "total": 145.1, "basis": "Estimate anchored to filing"}, {"id": "alp-y6", "company": "Alphabet", "period": "2031", "order": 6, "firm": 118.7, "conditional": 0, "variable": 0, "total": 118.7, "basis": "Estimate anchored to filing"}, {"id": "alp-y7", "company": "Alphabet", "period": "2032", "order": 7, "firm": 48.7, "conditional": 0, "variable": 0, "total": 48.7, "basis": "Estimate anchored to filing"}, {"id": "alp-y8", "company": "Alphabet", "period": "2033", "order": 8, "firm": 38.7, "conditional": 0, "variable": 0, "total": 38.7, "basis": "Estimate anchored to filing"}, {"id": "alp-y9", "company": "Alphabet", "period": "2034", "order": 9, "firm": 28.7, "conditional": 0, "variable": 0, "total": 28.7, "basis": "Estimate anchored to filing"}, {"id": "alp-y10", "company": "Alphabet", "period": "2035", "order": 10, "firm": 24.7, "conditional": 0, "variable": 0, "total": 24.7, "basis": "Estimate anchored to filing"}, {"id": "alp-y11", "company": "Alphabet", "period": "After 2035", "order": 11, "firm": 66.7, "conditional": 0, "variable": 0, "total": 66.7, "basis": "Estimate anchored to filing"}, {"id": "ama-y1", "company": "Amazon", "period": "Q4 2026", "order": 1, "firm": 24.0, "conditional": 0, "variable": 0, "total": 24.0, "basis": "Filing (10-Q table)"}, {"id": "ama-y2", "company": "Amazon", "period": "2027", "order": 2, "firm": 89.2, "conditional": 0, "variable": 0, "total": 89.2, "basis": "Filing (10-Q table)"}, {"id": "ama-y3", "company": "Amazon", "period": "2028", "order": 3, "firm": 48.3, "conditional": 0, "variable": 0, "total": 48.3, "basis": "Filing (10-Q table)"}, {"id": "ama-y4", "company": "Amazon", "period": "2029", "order": 4, "firm": 47.4, "conditional": 0, "variable": 0, "total": 47.4, "basis": "Filing (10-Q table)"}, {"id": "ama-y5", "company": "Amazon", "period": "2030", "order": 5, "firm": 49.5, "conditional": 0, "variable": 0, "total": 49.5, "basis": "Filing (10-Q table)"}, {"id": "ama-y6", "company": "Amazon", "period": "After 2030", "order": 6, "firm": 179.9, "conditional": 0, "variable": 0, "total": 179.9, "basis": "Filing (10-Q table)"}], "built": [{"id": "b1", "company": "Microsoft", "key": "gross_total", "metric": "Property and equipment, at cost", "value": 474.1, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": "Includes offices; most is data centers and servers. Land $10.7B, leasehold improvements $17.6B"}, {"id": "b2", "company": "Microsoft", "key": "servers", "metric": "Servers, network equipment and software", "value": 244.8, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b3", "company": "Microsoft", "key": "buildings", "metric": "Buildings and improvements", "value": 194.6, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b4", "company": "Microsoft", "key": "net", "metric": "Property and equipment, net of depreciation", "value": 346.8, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b5", "company": "Alphabet", "key": "gross_total", "metric": "Property and equipment, gross (in service plus not yet in service)", "value": 486.4, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q (derived)", "note": "$341.1B in service plus $145.3B not yet in service"}, {"id": "b6", "company": "Alphabet", "key": "servers", "metric": "Servers and network equipment (approx.)", "value": 169.7, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "Estimate from 10-Q", "note": "About 60% of $282.8B of technical infrastructure in service; Alphabet doesn't split servers from buildings"}, {"id": "b7", "company": "Alphabet", "key": "not_in_service", "metric": "Assets not yet in service", "value": 145.3, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": "Mainly data centers and servers under construction"}, {"id": "b8", "company": "Meta", "key": "gross_total", "metric": "Property and equipment, gross", "value": 326.5, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b9", "company": "Meta", "key": "servers", "metric": "Servers and network assets", "value": 133.6, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b10", "company": "Meta", "key": "not_in_service", "metric": "Construction in progress", "value": 89.5, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": "Mostly data centers, servers and network gear"}, {"id": "b11", "company": "Meta", "key": "net", "metric": "Property and equipment, net of depreciation", "value": 253.2, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}, {"id": "b12", "company": "Amazon", "key": "gross_total", "metric": "Property and equipment, gross (est.)", "value": 709.8, "unit": "$B", "as_of": "Sep 30, 2026 (est.)", "basis": "Estimate: Dec 31, 2025 gross ($534.1B, 10-K) plus Jan–Sep 2026 cash capex ($175.7B)", "note": "Includes warehouses, logistics and stores, not just AWS; Amazon publishes the gross breakdown only annually"}, {"id": "b13", "company": "Amazon", "key": "servers", "metric": "Servers and networking equipment", "value": 172.5, "unit": "$B", "as_of": "Dec 31, 2025", "basis": "10-K", "note": "Latest breakdown available; excludes 2026 spending"}, {"id": "b14", "company": "Amazon", "key": "not_in_service", "metric": "Construction in progress", "value": 71.7, "unit": "$B", "as_of": "Dec 31, 2025", "basis": "10-K", "note": "Latest breakdown available"}, {"id": "b15", "company": "Amazon", "key": "net", "metric": "Property and equipment, net of depreciation", "value": 508.9, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": "Up from $357.0B at Dec 31, 2025"}, {"id": "b16", "company": "Anthropic", "key": "online_2025", "metric": "Compute capacity online, end of 2025", "value": 1.4, "unit": "GW", "as_of": "Dec 31, 2025", "basis": "Reported estimate", "note": "Mostly rented from Amazon, Google and others; Anthropic owns little of it"}, {"id": "b17", "company": "Anthropic", "key": "expected_2026", "metric": "Expected capacity online, end of 2026", "value": 3.5, "unit": "GW", "as_of": "End of 2026", "basis": "New York Times report", "note": "More than 3.5 GW; revised down from about 5 GW in September"}, {"id": "b18", "company": "Anthropic", "key": "target_2027", "metric": "Target capacity, end of 2027", "value": 7.0, "unit": "GW", "as_of": "End of 2027", "basis": "New York Times report", "note": "About 7 GW; revised down from about 10 GW"}, {"id": "b19", "company": "OpenAI", "key": "online_2025", "metric": "Effective compute capacity, end of 2025", "value": 1.9, "unit": "GW", "as_of": "Dec 31, 2025", "basis": "OpenAI CFO statement", "note": "All sites and partners combined"}, {"id": "b20", "company": "OpenAI", "key": "abilene_2026", "metric": "Stargate Abilene capacity delivered", "value": 0.618, "unit": "GW", "as_of": "Sep 2026", "basis": "Oracle", "note": "Six of eight buildings, 75% of the 1.2 GW campus"}, {"id": "b21", "company": "OpenAI", "key": "secured", "metric": "Capacity secured or planned", "value": 10.0, "unit": "GW", "as_of": "Apr 2026", "basis": "OpenAI", "note": "More than 10 GW secured; most of it contracted, not built"}, {"id": "b22", "company": "Alphabet", "key": "net", "metric": "Property and equipment, net of depreciation", "value": 372.8, "unit": "$B", "as_of": "Sep 30, 2026", "basis": "10-Q", "note": ""}], "notes": [{"n": 1, "company": "Overview", "note": "Commitments are future payments companies have signed up for but not yet recorded as liabilities: purchase commitments plus leases that haven’t started. Totals use each company’s latest filing (Microsoft purchase figures as of June 30; others as of September 30, 2026)."}, {"n": 2, "company": "Overview", "note": "Binding means non-cancellable or with no disclosed exit terms. Cancellable or conditional covers termination rights, contract ceilings, open purchase orders and contingent obligations. No fixed amount or estimated covers deals whose size isn’t set yet or comes from analyst estimates."}, {"n": 3, "company": "Overview", "note": "Figures overlap across companies: one company’s commitment is often another’s revenue (for example, Anthropic’s Google contract appears in Anthropic’s commitments and Google’s backlog). Don’t add the companies together."}, {"n": 4, "company": "Anthropic", "note": "Totals come from the final IPO prospectus (Nov 18, 2026) and cover commitments as of and after September 30, 2026; $70.7B falls due in the 12 months after September 30."}, {"n": 5, "company": "Anthropic", "note": "SpaceX/xAI arrangements of up to $120.5B through 2029 (about $3.1B a month once delivered) may sit partly outside these totals, since earlier filings described them as cancellable after short fixed periods."}, {"n": 6, "company": "Anthropic", "note": "The year-by-year split after the first 12 months is an estimate; Google TPU payments assume delivery evenly over 2028–2031 with five-year financing."}, {"n": 7, "company": "OpenAI", "note": "OpenAI is private, so these figures come from suppliers’ filings and press reports. Reports in July and December 2026 put its planned compute spending at about $750B through 2030; the disclosed contracts add up to about $730B."}, {"n": 8, "company": "OpenAI", "note": "The chip programs (Broadcom, Nvidia, AMD) are announced capacity valued by analysts, not priced contracts, and largely overlap with the cloud contracts, so the grand total overstates what OpenAI will actually pay."}, {"n": 9, "company": "OpenAI", "note": "How much of OpenAI’s total is non-cancellable hasn’t been disclosed; the year-by-year split is an estimate based on reported contract terms."}, {"n": 10, "company": "Microsoft", "note": "Purchase ($194.1B) and construction ($34.6B) commitments are from the June 30, 2026 annual report, the latest Microsoft discloses; $198.9B of the two falls due by June 30, 2027. Leases not yet commenced ($364.6B) and property are from the September 30 quarterly report."}, {"n": 11, "company": "Microsoft", "note": "Some leases are subject to contractual conditions being met, but Microsoft doesn’t say how much, so all are shown as binding. The yearly split assumes leases start evenly over fiscal 2027–2034 and run about 15 years."}, {"n": 12, "company": "Meta", "note": "Meta discloses its non-cancellable commitments due in 2026 and 2027; later years and the lease schedule are estimates (leases assumed to start evenly over 2027–2036 and run about 20 years)."}, {"n": 13, "company": "Meta", "note": "Meta uses all of this capacity internally, so no customer contracts back these commitments; the payoff has to come from its ads and AI products."}, {"n": 14, "company": "Alphabet", "note": "Alphabet counts only the non-cancelable portion or minimum cancellation fee for certain agreements; $213.4B of purchase commitments falls due within 12 months of September 30."}, {"n": 15, "company": "Alphabet", "note": "Open purchase orders (~$122.3B) are shown as cancellable or conditional because orders are typically easier to change than multi-year contracts; the filing doesn’t say how much could be cancelled. Funding and backstop commitments ($31.9B) are contingent on milestones. The yearly split beyond 12 months is an estimate."}, {"n": 16, "company": "Amazon", "note": "Amazon publishes a full year-by-year table, so its schedule comes straight from the filing. It excludes open orders that are generally cancellable, plus existing debt and leases already on the balance sheet."}, {"n": 17, "company": "Overview", "note": "Figures were checked against each company’s latest filing on December 17, 2026: the hyperscalers’ September 30 quarterly reports (Microsoft’s purchase and construction commitments from its June 30 annual report) and Anthropic’s final IPO prospectus."}], "gw": [{"company": "Microsoft", "running": 2.0, "construction": 0.0, "committed": 10.7, "basis": "Running: ~2 GW of AI hardware out of ~12 GW total (Bloomberg). Committed: plan to reach ~38 GW by 2032, about a third AI (~12.7 GW), less today's 2 GW", "note": "Reported figures, not estimated from dollars", "total": 12.7}, {"company": "Alphabet", "running": 3.0, "construction": 2.9, "committed": 14.0, "basis": "Est.: ~35% of 8.5 GW running is AI; ~80% of 3.6 GW under construction; ~60% of ~23 GW committed (excluding content, energy and other non-AI items)", "note": "Alphabet doesn't disclose an AI split; most new capacity is TPU-based", "total": 19.9}, {"company": "Meta", "running": 2.7, "construction": 1.9, "committed": 15.2, "basis": "Est.: ~45% of 5.9 GW running (ads and recommendation AI); ~85% of 2.2 GW under construction; ~75% of ~20 GW committed (excluding Reality Labs and other items)", "note": "Meta doesn't disclose an AI split; Hyperion alone is planned at ~5 GW", "total": 19.8}, {"company": "Amazon", "running": 1.7, "construction": 0.0, "committed": 7.2, "basis": "Est.: ~25% of ~6.6 GW running (Dec 2025); ~65% of ~11 GW committed (excluding warehouses and logistics)", "note": "Running figure predates 2026's ~$220B of spending, so it understates today's AI capacity", "total": 8.9}, {"company": "Anthropic", "running": 3.5, "construction": 0.0, "committed": 3.5, "basis": "Reported: ~1.4 GW at end-2025, a bit over 3.5 GW expected at end-2026, ~7 GW targeted for end-2027", "note": "Mostly rented from the hyperscalers above, so it overlaps their figures", "total": 7.0}, {"company": "OpenAI", "running": 1.9, "construction": 0.0, "committed": 8.1, "basis": "OpenAI CFO: 1.9 GW at end-2025; more than 10 GW secured", "note": "Mostly rented from Microsoft, Oracle and others, so it overlaps their figures", "total": 10.0}], "net_income": [{"company": "Microsoft", "period": "2026 (est.)", "net_income": 140.8, "nine_months": 104.2, "q4_assumed": 36.6, "basis": "Reported Jan–Sep 2026 ($104.2B: $31.8B, $35.8B, $36.6B) plus Oct–Dec assumed equal to Jul–Sep ($36.6B)", "note": "Calendar year; Microsoft's fiscal 2026 (to June 30) was $133.7B"}, {"company": "Alphabet", "period": "2026 (est.)", "net_income": 227.7, "nine_months": 201.2, "q4_assumed": 26.5, "basis": "Reported Jan–Sep 2026 ($201.2B) plus Oct–Dec assumed equal to Jul–Sep ($26.5B)", "note": "Includes roughly $98B of pre-tax gains on SpaceX and Anthropic stakes in Q2; Q4 could add more gains or losses on those stakes"}, {"company": "Meta", "period": "2026 (est.)", "net_income": 62.3, "nine_months": 52.5, "q4_assumed": 9.9, "basis": "Reported Jan–Sep 2026 ($52.5B) plus Oct–Dec assumed equal to Jul–Sep ($9.9B)", "note": ""}, {"company": "Amazon", "period": "2026 (est.)", "net_income": 134.3, "nine_months": 113.6, "q4_assumed": 20.7, "basis": "Reported Jan–Sep 2026 ($113.6B) plus Oct–Dec assumed equal to Jul–Sep ($20.7B)", "note": "Includes large gains on its Anthropic stake; Anthropic trades well above its IPO price, so Q4 may include another gain"}]};
+  const calcs = {}, cache = {}, draws = {};
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const dash = {
+    get colors() { return [css('--chart-1'), css('--chart-2'), css('--chart-3'), css('--chart-4')]; },
+    data(name) {
+      if (name in DATA) return { status: 'ok', data: DATA[name] };
+      if (name in calcs) {
+        if (!(name in cache)) {
+          try { const c = calcs[name]; cache[name] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i).data)) }; }
+          catch (e) { console.error(e); cache[name] = { status: 'error', data: null }; }
+        }
+        return cache[name];
+      }
+      return { status: 'error', data: null };
+    },
+    calc(name, def) { calcs[name] = def; delete cache[name]; },
+    draw(name, fn) {
+      if (fn) draws[name] = fn;
+      const f = draws[name]; if (!f) return;
+      const els = document.querySelectorAll(`[data-draw="${name}"]`);
+      try { if (els.length) els.forEach((el) => f(el)); else f(null); } catch (e) { console.error('draw ' + name, e); }
+    },
+    setLink(id) {
+      try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// or sandbox */ }
+      requestAnimationFrame(() => dash.redrawAll());
+    },
+    redrawAll() { Object.keys(draws).forEach((n) => dash.draw(n)); },
+  };
+  window.dash = dash;
+  let t = 0, lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(t); t = setTimeout(() => dash.redrawAll(), 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => dash.redrawAll());
+})();
+
+</script>
+<script>
+window.cmOrder = ['Anthropic', 'OpenAI', 'Microsoft', 'Meta', 'Alphabet', 'Amazon'];
+window.cmKeys = ['firm', 'conditional', 'variable'];
+window.cmLabel = { firm: 'Binding', conditional: 'Cancellable or conditional', variable: 'No fixed amount or estimated' };
+window.cmColor = (k) => k === 'firm' ? dash.colors[0] : k === 'conditional' ? dash.colors[1] : 'var(--cds-chart-muted)';
+window.cmFmt = (v) => (v == null || isNaN(v)) ? '—' : '$' + d3.format(',.1f')(v);
+window.cmFmtB = (v) => (v == null || isNaN(v)) ? '—' : '$' + d3.format(',.1f')(v) + 'B';
+document.querySelectorAll('[data-sw]').forEach((el) => { el.style.background = window.cmColor(el.dataset.sw); });
+window.cmBuiltColor = (k) => k === 'built' ? dash.colors[2] : dash.colors[0];
+window.cmGwColor = (k) => k === 'running' ? dash.colors[2] : k === 'construction' ? 'var(--cds-chart-muted)' : dash.colors[0];
+document.querySelectorAll('[data-sw3]').forEach((el) => { el.style.background = window.cmGwColor(el.dataset.sw3); });
+document.querySelectorAll('[data-sw2]').forEach((el) => { el.style.background = window.cmBuiltColor(el.dataset.sw2); });
+
+window.cmOpenTab = (id, focus) => {
+  const tabs = [...document.querySelectorAll('.cm-tab')];
+  if (!tabs.some((t) => t.dataset.tab === id)) return;
+  tabs.forEach((t) => {
+    const on = t.dataset.tab === id;
+    t.setAttribute('aria-selected', String(on));
+    t.setAttribute('tabindex', on ? '0' : '-1');
+    if (on && focus) t.focus();
+  });
+  document.querySelectorAll('.cm-panel').forEach((p) => { p.hidden = p.id !== id; });
+  dash.setLink(id);
+};
+document.querySelectorAll('.cm-tab').forEach((t, i, all) => {
+  t.addEventListener('click', () => window.cmOpenTab(t.dataset.tab));
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+    window.cmOpenTab(next.dataset.tab, true);
+  });
+});
+if (location.hash) window.cmOpenTab(location.hash.slice(1));
+
+dash.calc('built_compare', {
+  inputs: ['built', 'items'],
+  title: 'Built so far versus committed',
+  description: 'Hyperscalers’ gross property and equipment against their commitments, and the ratio of the two.',
+  fn: (built, items) => ['Microsoft', 'Alphabet', 'Meta', 'Amazon'].map((company) => {
+    const get = (key) => { const r = built.find((b) => b.company === company && b.key === key); return r ? Number(r.value) : null; };
+    const gross = get('gross_total');
+    const committed = Math.round(items.filter((r) => r.company === company).reduce((a, r) => a + Number(r.best), 0) * 10) / 10;
+    const asOf = (built.find((b) => b.company === company && b.key === 'gross_total') || {}).as_of || '';
+    return { company, built: gross, servers: get('servers'), committed, ratio: gross ? Math.round(committed / gross * 100) / 100 : null, as_of: asOf };
+  })
+});
+
+dash.calc('year_chart', {
+  inputs: ['by_year', 'net_income'],
+  title: 'Payments by year with 2026 net income',
+  description: 'Each company’s yearly payments, with its January–September 2026 net income attached for the reference line.',
+  fn: (years, ni) => years.map((r) => { const n = ni.find((x) => x.company === r.company); return Object.assign({}, r, { net_income: n ? Number(n.net_income) : null, ni_period: n ? n.period : '' }); })
+});
+
+dash.calc('totals', {
+  inputs: ['items'],
+  title: 'Commitments by company and treatment',
+  description: 'Sum of each company’s commitments by how firmly they are owed, using best estimates.',
+  fn: (items) => ['Anthropic', 'OpenAI', 'Microsoft', 'Meta', 'Alphabet', 'Amazon'].map((company) => {
+    const sum = (t) => Math.round(items.filter((r) => r.company === company && r.treatment === t).reduce((a, r) => a + Number(r.best), 0) * 10) / 10;
+    const firm = sum('firm'), conditional = sum('conditional'), variable = sum('variable');
+    return { company, firm, conditional, variable, total: Math.round((firm + conditional + variable) * 10) / 10 };
+  })
+});
+</script>
+<script>
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = (v) => { const td = mk('td', 'cm-num'); td.append(mk('span', 'cm-amt', window.cmFmt(v))); return td; };
+const mark = (e, src, field, where) => { e.dataset.source = src; e.dataset.field = field; if (where) e.dataset.where = where; return e; };
+const totals = () => { const t = dash.data('totals'); return t.status === 'ok' && Array.isArray(t.data) ? t.data : null; };
+
+dash.draw('co-stat', (el) => {
+  const rows = totals();
+  const row = rows ? rows.find((r) => r.company === el.dataset.company) : null;
+  el.textContent = row ? window.cmFmt(row[el.dataset.stat]) : '—';
+});
+
+dash.draw('ov-rows', (tb) => {
+  const rows = totals();
+  tb.replaceChildren();
+  if (!rows) return;
+  rows.forEach((r) => {
+    const tr = mk('tr');
+    tr.dataset.key = r.company;
+    const name = mk('td');
+    const btn = mk('a', '', r.company);
+    btn.href = '#' + r.company.toLowerCase();
+    btn.onclick = (e) => { e.preventDefault(); window.cmOpenTab(r.company.toLowerCase()); };
+    name.append(btn);
+    tr.append(name, num(r.firm), num(r.conditional), num(r.variable), num(r.total));
+    tb.append(tr);
+  });
+});
+
+dash.draw('ov-chart', (el) => {
+  const rows = totals();
+  el.replaceChildren();
+  if (!rows) { el.textContent = '—'; return; }
+  const W = Math.max(320, el.clientWidth || 640);
+  const rowH = 34, top = 8, H = top + rows.length * rowH + 24;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Commitments by company, stacked by treatment');
+  const lab = svg.append('g');
+  rows.forEach((r, i) => lab.append('text').attr('class', 'cm-bar-label').attr('x', 0).attr('y', top + i * rowH + rowH / 2 + 4).text(r.company));
+  let left = 0; lab.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); }); left = Math.ceil(left) + 12;
+  const right = 64;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).nice().range([left, W - right]);
+  x.ticks(W < 560 ? 3 : 5).forEach((t) => {
+    svg.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top).attr('y2', H - 22).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('class', 'cm-tick').attr('x', x(t)).attr('y', H - 6).attr('text-anchor', 'middle').text(window.cmFmtB(t));
+  });
+  const tip = mk('div', 'cm-tip'); tip.hidden = true; el.append(tip);
+  rows.forEach((r, i) => {
+    let acc = 0;
+    const y = top + i * rowH + 7, h = rowH - 14;
+    window.cmKeys.forEach((k) => {
+      const v = r[k] || 0;
+      if (v > 0) svg.append('rect').attr('x', x(acc)).attr('y', y).attr('width', Math.max(0, x(acc + v) - x(acc))).attr('height', h).attr('rx', 2)
+        .style('fill', window.cmColor(k)).attr('data-source', 'totals').attr('data-field', k).attr('data-where', 'company=' + r.company);
+      acc += v;
+    });
+    svg.append('text').attr('class', 'cm-bar-label').attr('x', x(acc) + 6).attr('y', y + h / 2 + 4)
+      .attr('data-source', 'totals').attr('data-field', 'total').attr('data-where', 'company=' + r.company).text(window.cmFmt(r.total));
+    const show = () => {
+      tip.replaceChildren(mk('div', 'cm-tip-head', r.company), ...window.cmKeys.map((k) => { const d = mk('div', 'cm-tip-row'); d.append(mk('span', '', window.cmLabel[k]), mk('span', '', window.cmFmtB(r[k]))); return d; }));
+      tip.hidden = false;
+      const s = el.clientWidth / W;
+      tip.style.left = Math.min(el.clientWidth - tip.offsetWidth, Math.max(0, x(acc) * s - tip.offsetWidth / 2)) + 'px';
+      tip.style.top = Math.max(0, (y + h + 4) * s) + 'px';
+    };
+    svg.append('rect').attr('class', 'cm-hit').attr('x', 0).attr('y', top + i * rowH).attr('width', W).attr('height', rowH)
+      .attr('tabindex', 0).attr('aria-label', `${r.company}: total ${window.cmFmtB(r.total)}`)
+      .on('pointerenter', show).on('pointerleave', () => { tip.hidden = true; }).on('focus', show).on('blur', () => { tip.hidden = true; })
+      .on('click', () => window.cmOpenTab(r.company.toLowerCase()));
+  });
+});
+
+dash.draw('co-items', (tb) => {
+  const d = dash.data('items');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.company === tb.dataset.company).forEach((r) => {
+    const tr = mk('tr'); tr.dataset.key = r.id;
+    const name = mk('td'); name.append(mk('span', '', r.item));
+    if (r.note) name.append(mark(mk('span', 'cm-item-note', r.note), 'items', 'note', 'id=' + r.id));
+    const amt = mk('td', 'cm-num'); amt.append(mk('span', 'cm-amt', window.cmFmt(Number(r.best))));
+    if (Number(r.low) !== Number(r.high)) {
+      const rg = mk('span', 'cm-range');
+      rg.append(mark(mk('span', '', window.cmFmt(Number(r.low))), 'items', 'low', 'id=' + r.id), document.createTextNode('–'), mark(mk('span', '', window.cmFmt(Number(r.high))), 'items', 'high', 'id=' + r.id));
+      amt.append(rg);
+    }
+    const tr2 = mk('td'); const t = mk('span', 'cm-treat'); const sw = mk('span', 'cm-sw'); sw.style.background = window.cmColor(r.treatment); t.append(sw, mk('span', '', window.cmLabel[r.treatment] || r.treatment)); tr2.append(t);
+    tr.append(name, amt, tr2, mk('td', 'cm-muted', r.basis));
+    tb.append(tr);
+  });
+});
+
+dash.draw('co-years', (tb) => {
+  const d = dash.data('by_year');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.company === tb.dataset.company).sort((a, b) => a.order - b.order).forEach((r) => {
+    const tr = mk('tr'); tr.dataset.key = r.id;
+    tr.append(mk('td', '', r.period), num(Number(r.firm)), num(Number(r.conditional)), num(Number(r.variable)), num(Number(r.total)), mk('td', 'cm-muted', r.basis));
+    tb.append(tr);
+  });
+});
+
+dash.draw('co-chart', (el) => {
+  const d = dash.data('year_chart');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
+  const rows = d.data.filter((r) => r.company === el.dataset.company).sort((a, b) => a.order - b.order);
+  const W = Math.max(320, el.clientWidth || 640), H = 260, m = { t: 18, r: 8, b: 40, l: 66 };
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `${el.dataset.company} payments by year, stacked by treatment`);
+  const x = d3.scaleBand().domain(rows.map((r) => r.period)).range([m.l, W - m.r]).padding(0.25);
+  const ni = rows.length && rows[0].net_income != null ? { net_income: rows[0].net_income, period: rows[0].ni_period, id: rows[0].id } : null;
+  const y = d3.scaleLinear().domain([0, Math.max(d3.max(rows, (r) => Number(r.total)) || 1, ni ? Number(ni.net_income) : 0)]).nice().range([H - m.b, m.t]);
+  y.ticks(4).forEach((t) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('class', 'cm-tick').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(window.cmFmtB(t));
+  });
+  const narrow = W < 560;
+  rows.forEach((r, i) => {
+    const lbl = narrow && i % 2 === 1 ? '' : r.period.replace('After ', '>').replace('Rest of ', '');
+    svg.append('text').attr('class', 'cm-tick').attr('x', x(r.period) + x.bandwidth() / 2).attr('y', H - m.b + 16).attr('text-anchor', 'middle').text(lbl);
+  });
+  const tip = mk('div', 'cm-tip'); tip.hidden = true; el.append(tip);
+  rows.forEach((r) => {
+    let acc = 0;
+    window.cmKeys.forEach((k) => {
+      const v = Number(r[k]) || 0;
+      if (v > 0) svg.append('rect').attr('x', x(r.period)).attr('width', x.bandwidth()).attr('y', y(acc + v)).attr('height', Math.max(0, y(acc) - y(acc + v)))
+        .style('fill', window.cmColor(k)).style('opacity', r.period.startsWith('After') ? 0.6 : 1)
+        .attr('data-source', 'by_year').attr('data-field', k).attr('data-where', 'id=' + r.id);
+      acc += v;
+    });
+    if (!narrow) svg.append('text').attr('class', 'cm-bar-label').attr('x', x(r.period) + x.bandwidth() / 2).attr('y', y(acc) - 4).attr('text-anchor', 'middle')
+      .attr('data-source', 'by_year').attr('data-field', 'total').attr('data-where', 'id=' + r.id).text(d3.format(',.1f')(Number(r.total)));
+    const show = () => {
+      tip.replaceChildren(mk('div', 'cm-tip-head', r.period), ...window.cmKeys.map((k) => { const dv = mk('div', 'cm-tip-row'); dv.append(mk('span', '', window.cmLabel[k]), mk('span', '', window.cmFmtB(Number(r[k])))); return dv; }));
+      const tot = mk('div', 'cm-tip-row'); tot.append(mk('b', '', 'Total'), mk('b', '', window.cmFmtB(Number(r.total)))); tip.append(tot);
+      tip.hidden = false;
+      const s = el.clientWidth / W, cx = (x(r.period) + x.bandwidth() / 2) * s;
+      tip.style.left = Math.min(el.clientWidth - tip.offsetWidth, Math.max(0, cx - tip.offsetWidth / 2)) + 'px';
+      tip.style.top = Math.max(0, y(acc) * s - tip.offsetHeight - 6) + 'px';
+    };
+    svg.append('rect').attr('class', 'cm-hit').attr('x', x(r.period)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t)
+      .attr('tabindex', 0).attr('aria-label', `${r.period}: ${window.cmFmtB(Number(r.total))}`)
+      .on('pointerenter', show).on('pointerleave', () => { tip.hidden = true; }).on('focus', show).on('blur', () => { tip.hidden = true; });
+  });
+  if (ni && rows.length) {
+    const yy = y(Number(ni.net_income));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yy).attr('y2', yy)
+      .style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('stroke-dasharray', '6 4').style('pointer-events', 'none')
+      .attr('data-source', 'year_chart').attr('data-field', 'net_income').attr('data-where', 'id=' + ni.id);
+    const t = svg.append('text').attr('class', 'cm-bar-label').attr('x', W - m.r).attr('y', yy - 6).attr('text-anchor', 'end').style('pointer-events', 'none');
+    t.append('tspan').text('Net income ' + ni.period + ': ');
+    t.append('tspan').attr('data-source', 'year_chart').attr('data-field', 'net_income').attr('data-where', 'id=' + ni.id).text(window.cmFmt(Number(ni.net_income)));
+    t.append('tspan').text('B');
+  }
+});
+
+
+const amtCell = (v, unit) => { const td = mk('td', 'cm-num'); const s = mk('span', unit === 'GW' ? 'cm-gw' : 'cm-amt', unit === 'GW' ? d3.format(',.1f')(v) : window.cmFmt(v)); td.append(s); return td; };
+
+dash.draw('built-rows', (tb) => {
+  const t = dash.data('built_compare');
+  tb.replaceChildren();
+  if (t.status !== 'ok' || !Array.isArray(t.data)) return;
+  t.data.forEach((r) => {
+    const tr = mk('tr'); tr.dataset.key = r.company;
+    const ratio = mk('td', 'cm-num'); ratio.append(mk('span', 'cm-x', r.ratio == null ? '—' : d3.format('.2f')(r.ratio)));
+    tr.append(mk('td', '', r.company), amtCell(r.built, '$B'), amtCell(r.servers, '$B'), amtCell(r.committed, '$B'), ratio, mk('td', 'cm-muted', r.as_of));
+    tb.append(tr);
+  });
+});
+
+dash.draw('labs-built-rows', (tb) => {
+  const d = dash.data('built');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.unit === 'GW').forEach((r) => {
+    const tr = mk('tr'); tr.dataset.key = r.id;
+    const m = mk('td'); m.append(mk('span', '', r.metric)); if (r.note) m.append(mark(mk('span', 'cm-item-note', r.note), 'built', 'note', 'id=' + r.id));
+    tr.append(mk('td', '', r.company), m, amtCell(Number(r.value), 'GW'), mk('td', 'cm-muted', r.as_of), mk('td', 'cm-muted', r.basis));
+    tb.append(tr);
+  });
+});
+
+dash.draw('co-built', (tb) => {
+  const d = dash.data('built');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.company === tb.dataset.company).forEach((r) => {
+    const tr = mk('tr'); tr.dataset.key = r.id;
+    const m = mk('td'); m.append(mk('span', '', r.metric)); if (r.note) m.append(mark(mk('span', 'cm-item-note', r.note), 'built', 'note', 'id=' + r.id));
+    tr.append(m, amtCell(Number(r.value), r.unit), mk('td', 'cm-muted', r.as_of), mk('td', 'cm-muted', r.basis));
+    tb.append(tr);
+  });
+});
+
+dash.draw('built-chart', (el) => {
+  const t = dash.data('built_compare');
+  el.replaceChildren();
+  if (t.status !== 'ok' || !Array.isArray(t.data)) { el.textContent = '—'; return; }
+  const rows = t.data;
+  const W = Math.max(320, el.clientWidth || 640);
+  const rowH = 40, top = 8, H = top + rows.length * rowH + 24;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Built so far stacked with committed, by hyperscaler');
+  const lab = svg.append('g');
+  rows.forEach((r, i) => lab.append('text').attr('class', 'cm-bar-label').attr('x', 0).attr('y', top + i * rowH + rowH / 2 + 4).text(r.company));
+  let left = 0; lab.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); }); left = Math.ceil(left) + 12;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => (r.built || 0) + (r.committed || 0)) || 1]).nice().range([left, W - 72]);
+  x.ticks(W < 560 ? 3 : 5).forEach((tk) => {
+    svg.append('line').attr('x1', x(tk)).attr('x2', x(tk)).attr('y1', top).attr('y2', H - 22).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('class', 'cm-tick').attr('x', x(tk)).attr('y', H - 6).attr('text-anchor', 'middle').text(window.cmFmtB(tk));
+  });
+  const tip = mk('div', 'cm-tip'); tip.hidden = true; el.append(tip);
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + 8, bh = rowH - 16;
+    const b = r.built || 0, c = r.committed || 0;
+    svg.append('rect').attr('x', x(0)).attr('y', y).attr('width', Math.max(0, x(b) - x(0))).attr('height', bh)
+      .style('fill', window.cmBuiltColor('built')).attr('data-source', 'built_compare').attr('data-field', 'built').attr('data-where', 'company=' + r.company);
+    svg.append('rect').attr('x', x(b) + 1).attr('y', y).attr('width', Math.max(0, x(b + c) - x(b) - 1)).attr('height', bh)
+      .style('fill', window.cmBuiltColor('committed')).attr('data-source', 'built_compare').attr('data-field', 'committed').attr('data-where', 'company=' + r.company);
+    svg.append('text').attr('class', 'cm-bar-label').attr('x', x(b + c) + 6).attr('y', y + bh / 2 + 4).text(window.cmFmtB(b + c));
+    const show = () => {
+      const row = (a, v) => { const dv = mk('div', 'cm-tip-row'); dv.append(mk('span', '', a), mk('span', '', v)); return dv; };
+      tip.replaceChildren(mk('div', 'cm-tip-head', r.company), row('Built so far', window.cmFmtB(b)), row('Committed', window.cmFmtB(c)), row('Total', window.cmFmtB(b + c)), row('Committed ÷ built', d3.format('.2f')(r.ratio) + '×'), row('As of', r.as_of));
+      tip.hidden = false;
+      const s = el.clientWidth / W;
+      tip.style.left = Math.min(el.clientWidth - tip.offsetWidth, Math.max(0, x(b + c) * s - tip.offsetWidth)) + 'px';
+      tip.style.top = Math.max(0, (y + bh + 4) * s) + 'px';
+    };
+    svg.append('rect').attr('class', 'cm-hit').attr('x', 0).attr('y', top + i * rowH).attr('width', W).attr('height', rowH)
+      .attr('tabindex', 0).attr('aria-label', `${r.company}: built ${window.cmFmtB(b)}, committed ${window.cmFmtB(c)}, total ${window.cmFmtB(b + c)}`)
+      .on('pointerenter', show).on('pointerleave', () => { tip.hidden = true; }).on('focus', show).on('blur', () => { tip.hidden = true; });
+  });
+});
+
+dash.draw('gw-rows', (tb) => {
+  const d = dash.data('gw');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((r, i) => {
+    const tr = mk('tr'); tr.dataset.key = r.company;
+    const b = mk('td', 'cm-muted'); b.append(mk('span', '', r.basis)); if (r.note) { const n = mk('span', 'cm-item-note', r.note); n.dataset.source = 'gw'; n.dataset.field = 'note'; n.dataset.row = String(i); b.append(n); }
+    tr.append(mk('td', '', r.company), amtCell(Number(r.running), 'GW'), amtCell(Number(r.construction), 'GW'), amtCell(Number(r.committed), 'GW'), amtCell(Number(r.total), 'GW'), b);
+    tb.append(tr);
+  });
+});
+
+dash.draw('gw-chart', (el) => {
+  const d = dash.data('gw');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = d.data, keys = ['running', 'construction', 'committed'], lbl = { running: 'Running', construction: 'Under construction', committed: 'Committed, not yet built' };
+  const W = Math.max(320, el.clientWidth || 640), rowH = 34, top = 8, H = top + rows.length * rowH + 24;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Gigawatts running, under construction and committed, by company');
+  const lab = svg.append('g');
+  rows.forEach((r, i) => lab.append('text').attr('class', 'cm-bar-label').attr('x', 0).attr('y', top + i * rowH + rowH / 2 + 4).text(r.company));
+  let left = 0; lab.selectAll('text').each(function () { left = Math.max(left, this.getComputedTextLength()); }); left = Math.ceil(left) + 12;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Number(r.total)) || 1]).nice().range([left, W - 64]);
+  x.ticks(W < 560 ? 3 : 5).forEach((tk) => {
+    svg.append('line').attr('x1', x(tk)).attr('x2', x(tk)).attr('y1', top).attr('y2', H - 22).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('class', 'cm-tick').attr('x', x(tk)).attr('y', H - 6).attr('text-anchor', 'middle').text(tk + ' GW');
+  });
+  const tip = mk('div', 'cm-tip'); tip.hidden = true; el.append(tip);
+  const g = (v) => d3.format(',.1f')(v) + ' GW';
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + 7, bh = rowH - 14; let acc = 0;
+    keys.forEach((k) => {
+      const v = Number(r[k]) || 0;
+      if (v > 0) svg.append('rect').attr('x', x(acc) + (acc > 0 ? 1 : 0)).attr('y', y).attr('width', Math.max(0, x(acc + v) - x(acc) - (acc > 0 ? 1 : 0))).attr('height', bh)
+        .style('fill', window.cmGwColor(k)).attr('data-source', 'gw').attr('data-field', k).attr('data-row', String(i));
+      acc += v;
+    });
+    svg.append('text').attr('class', 'cm-bar-label').attr('x', x(acc) + 6).attr('y', y + bh / 2 + 4).text(g(acc));
+    const show = () => {
+      const row = (a, v) => { const dv = mk('div', 'cm-tip-row'); dv.append(mk('span', '', a), mk('span', '', v)); return dv; };
+      tip.replaceChildren(mk('div', 'cm-tip-head', r.company), ...keys.map((k) => row(lbl[k], g(Number(r[k]) || 0))), row('Total', g(Number(r.total))));
+      tip.hidden = false;
+      const s = el.clientWidth / W;
+      tip.style.left = Math.min(el.clientWidth - tip.offsetWidth, Math.max(0, x(acc) * s - tip.offsetWidth)) + 'px';
+      tip.style.top = Math.max(0, (y + bh + 4) * s) + 'px';
+    };
+    svg.append('rect').attr('class', 'cm-hit').attr('x', 0).attr('y', top + i * rowH).attr('width', W).attr('height', rowH)
+      .attr('tabindex', 0).attr('aria-label', `${r.company}: ${g(Number(r.running))} running, ${g(Number(r.construction))} under construction, ${g(Number(r.committed))} committed`)
+      .on('pointerenter', show).on('pointerleave', () => { tip.hidden = true; }).on('focus', show).on('blur', () => { tip.hidden = true; });
+    });
+});
+
+dash.draw('notes', (ul) => {
+  const d = dash.data('notes');
+  ul.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((r, i) => {
+    if (r.company !== ul.dataset.company) return;
+    const li = mk('li', '', r.note);
+    li.dataset.source = 'notes'; li.dataset.field = 'note'; li.dataset.row = String(i);
+    ul.append(li);
+  });
+});
+</script>
+<script>
+(() => {
+  const TOT = [17.7, 81, 106, 119, 128, 101, 86, 66, 45, 35], CAN = [0.9, 5.2, 21.8, 26.1, 27.9, 26.1, 21.8, 17.4, 10.5, 7.0], NF = [0, 32, 32, 32, 32, 32, 0, 0, 0, 0];
+  const L = ["Q4'26", '2027', '2028', '2029', '2030', '2031', '2032', '2033', '2034', '2035'];
+  const ids = ['hd', 'pt', 'rv', 'q4', 'g', 'd', 'ci', 'ox', 'cp', 'tx', 'cash', 'ipo'];
+  const P = { best: [30, 50, 75, 24, 100, 65, 40, 18, 5, 21, 132, 117, 0.10], base: [30, 50, 75, 21, 50, 60, 48, 22, 5, 21, 132, 117, 0.05], worst: [30, 50, 75, 18, -15, 50, 65, 30, 5, 21, 132, 117, 0] };
+  const $ = (i) => document.getElementById('sim-' + i);
+  if (!$('chart')) return;
+  let floor = 0.05;
+  const col = { commit: 'var(--cds-chart-muted)', compute: dash.colors[2], rev: dash.colors[0], cash: dash.colors[1] };
+  const fmt = (v) => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString() + 'B';
+  const units = { hd: '%', pt: '%', rv: '%', q4: 'B', g: '%', d: '%', ci: '%', ox: '%', cp: '%', tx: '%', cash: 'B', ipo: 'B' };
+  function model() {
+    const v = (i) => +$(i).value;
+    const hd = v('hd') / 100, pt = v('pt') / 100, rv = v('rv') / 100, q4 = v('q4'), g0 = v('g') / 100, dec = v('d') / 100, ciE = v('ci') / 100, oxE = v('ox') / 100, cp = v('cp') / 100, tr = v('tx') / 100, term = $('tr').checked, nf = $('nf').checked;
+    let R = 4 * q4, gr = g0, c = v('cash') + v('ipo'), minc = c, minl = 'start', out = null, cr = 0, cm = 0, cf = 0, nl = 20;
+    const start = c, rows = [];
+    for (let i = 0; i < 10; i++) {
+      const t = i === 0 ? 0 : Math.min(1, i / 4), ci = 0.59 + (ciE - 0.59) * t, ox = 0.30 + (oxE - 0.30) * t, p = Math.pow(1 - hd, i === 0 ? 0.25 : i);
+      let b;
+      if (i === 0) b = q4; else { const R0 = R; R = R * (1 + gr); b = (R0 + R) / 2; gr = gr > 0 ? Math.max(floor, gr * dec) : gr * dec; }
+      const r = b * (1 - pt * (1 - p)), k = TOT[i] - ((term && i >= 2) ? CAN[i] : 0) + (nf ? NF[i] : 0), need = b * ci;
+      const act = k + Math.max(0, need - k) * p, full = Math.max(k, need), comp = act + rv * (full - act);
+      const pre = r - comp - r * ox - r * cp;
+      let tax = 0;
+      if (pre > 0) { tax = Math.max(0, pre - nl) * tr; nl = Math.max(0, nl - pre); } else { nl -= pre; }
+      const f = pre - tax;
+      c += f; cr += r; cm += k; cf += f;
+      if (c < minc) { minc = c; minl = L[i]; }
+      if (c < 0 && !out) out = L[i];
+      rows.push({ label: L[i], rev: r, commit: k, compute: comp, cash: c });
+    }
+    return { start, cr, cm, cf, minc, minl, out, rows };
+  }
+  function draw() {
+    document.querySelectorAll('[data-sim-sw]').forEach((el) => { el.style.background = col[el.dataset.simSw]; });
+    ids.forEach((i) => { const o = document.querySelector(`output[for="sim-${i}"]`); if (o) o.textContent = (units[i] === 'B' ? '$' + $(i).value + 'B' : $(i).value + '%'); });
+    const m = model();
+    $('m0').textContent = fmt(m.start); $('m1').textContent = fmt(m.cr); $('m2').textContent = fmt(m.cm); $('m3').textContent = fmt(m.cf);
+    $('m4').textContent = fmt(m.minc) + (m.minl === 'start' ? '' : ' (' + m.minl + ')'); $('m4').classList.toggle('sim-bad', m.minc < 0);
+    $('m5').textContent = m.out || 'Never'; $('m5').classList.toggle('sim-bad', !!m.out);
+    const el = $('chart'); el.replaceChildren();
+    const W = Math.max(320, el.clientWidth || 640), H = 300, mg = { t: 14, r: 8, b: 30, l: 58 };
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Simulated committed payments, compute spend, revenue and cash balance by year');
+    const x = d3.scaleBand().domain(m.rows.map((r) => r.label)).range([mg.l, W - mg.r]).padding(0.2);
+    const vals = m.rows.flatMap((r) => [r.rev, r.commit, r.compute, r.cash, 0]);
+    const y = d3.scaleLinear().domain([d3.min(vals), d3.max(vals)]).nice().range([H - mg.b, mg.t]);
+    y.ticks(5).forEach((t) => {
+      svg.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'cm-tick').attr('x', mg.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(fmt(t));
+    });
+    m.rows.forEach((r, i) => { if (W >= 560 || i % 2 === 0) svg.append('text').attr('class', 'cm-tick').attr('x', x(r.label) + x.bandwidth() / 2).attr('y', H - 10).attr('text-anchor', 'middle').text(r.label); });
+    const bw = x.bandwidth() / 2;
+    m.rows.forEach((r) => {
+      svg.append('rect').attr('x', x(r.label)).attr('width', bw - 1).attr('y', y(r.commit)).attr('height', Math.max(0, y(0) - y(r.commit))).style('fill', col.commit);
+      svg.append('rect').attr('x', x(r.label) + bw).attr('width', bw - 1).attr('y', y(r.compute)).attr('height', Math.max(0, y(0) - y(r.compute))).style('fill', col.compute);
+    });
+    const cx = (r) => x(r.label) + x.bandwidth() / 2;
+    svg.append('path').datum(m.rows).attr('d', d3.line().x(cx).y((r) => y(r.rev))).style('fill', 'none').style('stroke', col.rev).style('stroke-width', 2.5);
+    svg.append('path').datum(m.rows).attr('d', d3.line().x(cx).y((r) => y(r.cash))).style('fill', 'none').style('stroke', col.cash).style('stroke-width', 2.5).style('stroke-dasharray', '6 4');
+    const tip = document.createElement('div'); tip.className = 'cm-tip'; tip.hidden = true; el.append(tip);
+    m.rows.forEach((r) => {
+      const show = () => {
+        const row = (a, v) => { const d = document.createElement('div'); d.className = 'cm-tip-row'; const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('span'); s2.textContent = v; d.append(s1, s2); return d; };
+        const hd = document.createElement('div'); hd.className = 'cm-tip-head'; hd.textContent = r.label;
+        tip.replaceChildren(hd, row('Revenue', fmt(r.rev)), row('Committed', fmt(r.commit)), row('Total compute', fmt(r.compute)), row('Cash balance', fmt(r.cash)));
+        tip.hidden = false;
+        const s = el.clientWidth / W;
+        tip.style.left = Math.min(el.clientWidth - tip.offsetWidth, Math.max(0, cx(r) * s - tip.offsetWidth / 2)) + 'px';
+        tip.style.top = (mg.t * s) + 'px';
+      };
+      svg.append('rect').attr('class', 'cm-hit').attr('x', x(r.label)).attr('width', x.bandwidth()).attr('y', mg.t).attr('height', H - mg.b - mg.t)
+        .attr('tabindex', 0).attr('aria-label', `${r.label}: revenue ${fmt(r.rev)}, committed ${fmt(r.commit)}, cash ${fmt(r.cash)}`)
+        .on('pointerenter', show).on('pointerleave', () => { tip.hidden = true; }).on('focus', show).on('blur', () => { tip.hidden = true; });
+    });
+  }
+  let pending = 'base', active = 'base';
+  dash.draw('sim', () => {
+    if (pending) {
+      const k = pending; pending = null; active = k;
+      ids.forEach((id, i) => { $(id).value = P[k][i]; });
+      floor = P[k][12]; $('tr').checked = false; $('nf').checked = true;
+    }
+    document.querySelectorAll('[data-sim-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.simPreset === active)));
+    draw();
+  });
+  ids.forEach((i) => $(i).addEventListener('input', () => { active = null; dash.draw('sim'); }));
+  ['tr', 'nf'].forEach((i) => $(i).addEventListener('change', () => dash.draw('sim')));
+  document.querySelectorAll('[data-sim-preset]').forEach((b) => b.addEventListener('click', () => { pending = b.dataset.simPreset; dash.draw('sim'); }));
+  let lastW = 0;
+  new ResizeObserver(() => { const w = $('chart').clientWidth; if (w && w !== lastW) { lastW = w; dash.draw('sim'); } }).observe($('chart'));
+})();
+</script>
+</body>
+</html>
